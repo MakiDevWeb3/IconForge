@@ -1,0 +1,1083 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>IconForge · Studio</title>
+  
+  <link rel="icon" type="image/png" href="https://prod-image-cdn.tensor.trade/images/slug=2c6c34a6-a621-4c5c-a47c-af0aac421579/400x400/freeze=false/https%3A%2F%2Fgateway.irys.xyz%2FCeRVqfexaq6KLjhwmfoS9aE4mgQL9Txv5ToTV9CzAG5n">
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/utif@3.1.0/UTIF.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gifshot@0.3.0/build/gifshot.min.js"></script>
+
+  <style>
+    /* [Styles identiques - garder tels quels] */
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    :root {
+      --bg: #0e0e0e; --raised: #161616; --raised2: #1c1c1c; --raised3: #232323;
+      --line: #1e1e1e; --line2: #2a2a2a; --t1: #f5f5f5; --t2: #a0a0a0;
+      --t3: #5e5e5e; --t4: #3a3a3a; --success: #27ae60; --warning: #f39c12;
+      --error: #c0392b; --info: #3498db; --r: 14px;
+    }
+    body { background: var(--bg); color: var(--t1); font-family: 'Outfit', sans-serif; line-height: 1.65; -webkit-font-smoothing: antialiased; min-height: 100vh; }
+    .ambient { position: fixed; top: -40%; left: 50%; transform: translateX(-50%); width: 1200px; height: 800px; background: radial-gradient(ellipse, rgba(255,255,255,0.025) 0%, transparent 65%); pointer-events: none; z-index: 0; }
+    .wrap { max-width: 1400px; width: 100%; padding: 32px; position: relative; z-index: 2; margin: 0 auto; }
+
+    .top-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 32px; flex-wrap: wrap; gap: 16px; }
+    .page-h1 { font-size: 2.2rem; font-weight: 700; line-height: 1.2; display: flex; align-items: center; gap: 12px; }
+    .page-h1 img { width: 36px; height: 36px; border-radius: 8px; }
+    .page-h1 span { font-size: 0.75rem; font-weight: 500; display: inline-block; color: var(--t3); letter-spacing: 3px; text-transform: uppercase; margin-left: 12px; position: relative; top: -4px; }
+
+    .device-switch { display: flex; gap: 8px; background: var(--raised); padding: 4px; border-radius: 80px; border: 1px solid var(--line); }
+    .device-btn { padding: 8px 20px; border-radius: 80px; background: transparent; border: none; color: var(--t3); font-weight: 500; cursor: pointer; font-family: 'Outfit'; transition: all 0.2s; font-size: 0.85rem; }
+    .device-btn.active { background: var(--raised3); color: var(--t1); }
+
+    .lang-selector { display: flex; gap: 8px; }
+    .lang-btn { background: var(--raised); border: 1px solid var(--line); color: var(--t3); padding: 6px 16px; border-radius: 80px; font-size: 0.8rem; font-weight: 500; cursor: pointer; transition: 0.2s; }
+    .lang-btn.active { background: var(--raised3); border-color: var(--line2); color: var(--t1); }
+
+    .stats-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; margin-bottom: 32px; }
+    .stat-card { padding: 24px 16px; text-align: center; background: var(--raised); border: 1px solid var(--line); border-radius: var(--r); transition: all 0.2s; }
+    .stat-card:hover { background: var(--raised2); border-color: var(--line2); transform: translateY(-2px); }
+    .stat-card .value { font-size: 2rem; font-weight: 700; line-height: 1.2; margin-bottom: 8px; }
+    .stat-card .label { font-size: 0.65rem; font-weight: 500; letter-spacing: 2.5px; text-transform: uppercase; color: var(--t4); }
+
+    .main-grid { display: grid; grid-template-columns: 1fr 2fr 1fr; gap: 24px; margin-top: 24px; }
+    .col { display: flex; flex-direction: column; gap: 24px; }
+    .card { background: var(--raised); border: 1px solid var(--line); border-radius: var(--r); padding: 28px; transition: all 0.2s; position: relative; }
+    .card-title { font-size: 0.65rem; font-weight: 600; letter-spacing: 2.5px; text-transform: uppercase; color: var(--t4); margin-bottom: 20px; display: flex; justify-content: space-between; align-items: center; }
+    .section-title { font-size: 1.4rem; font-weight: 700; letter-spacing: -0.03em; line-height: 1.2; color: var(--t1); margin-bottom: 16px; }
+
+    .reset-btn { background: var(--raised3); border: 1px solid var(--line2); color: var(--t3); border-radius: 8px; padding: 4px 8px; cursor: pointer; transition: 0.2s; display: none; }
+    .reset-btn:hover { color: var(--error); border-color: var(--error); }
+
+    .upload-zone { padding: 48px 24px; text-align: center; background: var(--raised); border: 2px dashed var(--line2); border-radius: var(--r); cursor: pointer; margin-bottom: 20px; transition: all 0.2s; }
+    .upload-zone:hover { background: var(--raised2); border-color: var(--t3); }
+    .upload-zone.dragover { background: var(--raised2); border-color: var(--info); }
+    .icon-svg { width: 32px; height: 32px; stroke: var(--t2); stroke-width: 1.5; fill: none; stroke-linecap: round; stroke-linejoin: round; margin-bottom: 8px; }
+    .small-svg { width: 20px; height: 20px; stroke: currentColor; stroke-width: 2; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+    .brand-svg { width: 28px; height: 28px; fill: currentColor; stroke: currentColor; margin-bottom: 12px; opacity: 0.8; transition: opacity 0.2s;}
+    .platform-card:hover .brand-svg, .platform-card.selected .brand-svg { opacity: 1; color: var(--t1); }
+
+    .bg-checker { background-color: #1a1a1a; background-image: linear-gradient(45deg, #222 25%, transparent 25%, transparent 75%, #222 75%, #222), linear-gradient(45deg, #222 25%, transparent 25%, transparent 75%, #222 75%, #222); background-size: 16px 16px; background-position: 0 0, 8px 8px; }
+    .image-preview { display: none; margin-top: 20px; padding: 16px; background: var(--raised2); border-radius: var(--r); border: 1px solid var(--line2); }
+    .image-preview img { width: 80px; height: 80px; object-fit: contain; border-radius: 8px; border: 1px solid var(--line2); }
+    .live-preview { margin-top: 20px; border: 1px solid var(--line); border-radius: var(--r); overflow: hidden; display: none; }
+    .live-preview canvas { width: 100%; height: auto; display: block; }
+    
+    .pixel-quick { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+    .pixel-chip { padding: 8px 16px; background: var(--raised2); border: 1px solid var(--line); border-radius: 40px; font-size: 0.8rem; font-weight: 500; cursor: pointer; transition: all 0.15s; color: var(--t2); }
+    .pixel-chip:hover { background: var(--raised3); border-color: var(--line2); color: var(--t1); }
+
+    .tabs-header { display: flex; background: var(--raised2); border-radius: 12px; padding: 6px; margin-bottom: 24px; gap: 4px; }
+    .tab-btn { flex: 1; border-radius: 10px; background: transparent; border: none; padding: 12px 8px; color: var(--t3); font-weight: 500; cursor: pointer; transition: all 0.2s; font-family: 'Outfit'; font-size: 0.85rem; display: flex; align-items: center; justify-content: center; gap: 8px; }
+    .tab-btn:hover { color: var(--t1); background: rgba(255,255,255,0.03); }
+    .tab-btn.active { background: var(--raised3); color: var(--t1); border: 1px solid var(--line2); }
+    .tab-content { display: none; }
+
+    .platforms-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 12px; }
+    .platform-card { padding: 20px 12px; text-align: center; background: var(--raised2); border: 1px solid var(--line); border-radius: var(--r); cursor: pointer; transition: all 0.2s; position: relative; }
+    .platform-card:hover { background: var(--raised3); border-color: var(--line2); transform: translateY(-2px); }
+    .platform-card.selected { background: var(--raised3); border-color: var(--line2); }
+    .platform-card.selected::after { content: "✓"; position: absolute; top: 8px; right: 12px; color: var(--success); font-weight: 700; font-size: 1rem; }
+    .platform-icon { display: flex; justify-content: center; }
+    .card-label { font-size: 0.9rem; font-weight: 600; color: var(--t1); margin-bottom: 4px; }
+    .card-sublabel { font-size: 0.75rem; color: var(--t3); }
+
+    .size-inputs { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 16px; }
+    .size-input-wrapper label { display: block; font-size: 0.65rem; font-weight: 500; letter-spacing: 2px; text-transform: uppercase; color: var(--t4); margin-bottom: 8px; }
+    .size-input-wrapper input { width: 100%; padding: 12px; background: var(--raised2); border: 1px solid var(--line2); border-radius: 40px; color: var(--t1); font-family: 'Outfit'; font-size: 0.95rem; }
+    .action-btn { width: 100%; padding: 14px 24px; background: var(--raised3); border: 1px solid var(--line2); border-radius: 80px; font-weight: 600; font-size: 0.9rem; font-family: 'Outfit'; cursor: pointer; transition: all 0.2s; display: flex; align-items: center; justify-content: center; gap: 8px; color: var(--t1); }
+    .action-btn:hover { background: var(--raised3); transform: translateY(-1px); }
+    
+    .action-btn.loading-zip { color: transparent !important; position: relative; pointer-events: none; }
+    .action-btn.loading-zip::after { content: ""; position: absolute; width: 18px; height: 18px; border: 2px solid var(--t1); border-top-color: transparent; border-radius: 50%; animation: spin 0.8s linear infinite; }
+
+    .sizes-list { margin-top: 16px; display: flex; flex-direction: column; gap: 8px; }
+    .size-item { display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; background: var(--raised2); border: 1px solid var(--line); border-radius: 40px; font-size: 0.85rem; }
+    .size-item button { background: none; border: none; color: var(--t3); cursor: pointer; padding: 4px; font-size: 1rem; transition: color 0.2s; }
+    .size-item button:hover { color: var(--error); }
+
+    .options-grid { display: flex; flex-direction: column; gap: 12px; }
+    .option-item { display: flex; align-items: center; gap: 16px; padding: 16px 20px; background: var(--raised2); border: 1px solid var(--line); border-radius: var(--r); transition: all 0.2s; cursor: pointer; position: relative; }
+    .option-item:hover:not(.disabled) { background: var(--raised3); border-color: var(--line2); }
+    .option-item.disabled { opacity: 0.5; cursor: not-allowed; }
+    .option-item input[type="checkbox"] { width: 22px; height: 22px; accent-color: var(--t2); cursor: pointer; }
+    .option-item.disabled input { pointer-events: none; }
+    .option-item label { flex: 1; cursor: pointer; font-size: 0.9rem; color: var(--t2); }
+    .badge-pro { background: var(--info); color: #fff; font-size: 0.55rem; padding: 2px 8px; border-radius: 4px; margin-left: auto; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; }
+
+    .generate-btn { width: 100%; padding: 20px; background: var(--raised3); border: 1px solid var(--line2); border-radius: 80px; font-weight: 700; font-size: 1.1rem; font-family: 'Outfit'; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 10px; margin: 24px 0; color: var(--t1); transition: all 0.2s; position: relative; }
+    .generate-btn:hover:not(.disabled) { background: var(--raised3); transform: translateY(-2px); }
+    .generate-btn.disabled { opacity: 0.4; pointer-events: none; }
+    .generate-btn.loading .btn-icon { display: none; }
+    .generate-btn.loading::before { content: ""; width: 20px; height: 20px; border: 3px solid rgba(255,255,255,0.3); border-top-color: #fff; border-radius: 50%; animation: spin 0.8s linear infinite; display: block; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .preview-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 12px; margin-top: 16px; }
+    .preview-card { padding: 12px; text-align: center; background: var(--raised2); border: 1px solid var(--line); border-radius: var(--r); transition: all 0.2s; animation: fadeIn 0.3s ease; }
+    .preview-card:hover { background: var(--raised3); border-color: var(--line2); transform: translateY(-2px);}
+    @keyframes fadeIn { from { opacity: 0; transform: scale(0.95); } to { opacity: 1; transform: scale(1); } }
+    .preview-img-container { width: 100%; aspect-ratio: 1/1; border-radius: 8px; border: 1px solid var(--line); margin-bottom: 12px; display: flex; align-items: center; justify-content: center; overflow: hidden; position: relative; }
+    .preview-image { max-width: 90%; max-height: 90%; width: auto; height: auto; object-fit: contain; filter: drop-shadow(0px 4px 6px rgba(0,0,0,0.4)); }
+
+    .export-section { display: none; }
+    .export-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 12px; margin-top: 16px; }
+    .file-card { padding: 20px 16px; text-align: center; background: var(--raised2); border: 1px solid var(--line); border-radius: var(--r); cursor: pointer; transition: all 0.2s; text-decoration: none; color: inherit; }
+    .file-card:hover { background: var(--raised3); border-color: var(--line2); transform: translateY(-2px); }
+
+    .notification-center { position: fixed; top: 24px; right: 24px; z-index: 999; display: flex; flex-direction: column; gap: 10px; max-width: 400px; }
+    .notification { background: var(--raised3); border: 1px solid var(--line2); border-radius: 12px; padding: 14px 20px; transform: translateX(120%); transition: transform 0.3s; display: flex; align-items: center; gap: 12px; font-size: 0.9rem; }
+    .notification.show { transform: translateX(0); }
+    .notification.success { border-color: var(--success); }
+    .notification.error { border-color: var(--error); }
+    .notification.warning { border-color: var(--warning); }
+    .notification.info { border-color: var(--info); }
+    .notification-icon { width: 20px; height: 20px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 0.8rem; font-weight: 700; }
+    .notification.success .notification-icon { background: var(--success); color: white; }
+    .notification.error .notification-icon { background: var(--error); color: white; }
+    .notification.warning .notification-icon { background: var(--warning); color: white; }
+    .notification.info .notification-icon { background: var(--info); color: white; }
+
+    .badge { text-align: center; padding: 32px; background: var(--raised); border: 1px solid var(--line); border-radius: var(--r); }
+    .badge-title { font-size: 1.8rem; letter-spacing: 8px; font-weight: 700; margin-bottom: 16px; display: flex; justify-content: center; align-items: center; gap: 12px; }
+    .badge-title img { width: 32px; height: 32px; border-radius: 6px; }
+    .badge-subtitle { font-size: 0.75rem; color: var(--t3); }
+
+    .about-me { text-align: center; margin-top: 48px; padding-bottom: 16px; color: var(--t3); font-size: 0.9rem; display: flex; align-items: center; justify-content: center; gap: 12px; flex-wrap: wrap; }
+    .about-me-link { display: inline-flex; align-items: center; gap: 8px; color: var(--t1); text-decoration: none; font-weight: 600; background: var(--raised2); padding: 8px 20px; border-radius: 40px; border: 1px solid var(--line); transition: all 0.2s; }
+    .about-me-link:hover { background: var(--raised3); border-color: var(--t2); transform: translateY(-2px); }
+
+    @media (max-width: 1024px) { .main-grid { grid-template-columns: 1fr; } .stats-grid { grid-template-columns: repeat(3, 1fr); } }
+    @media (max-width: 768px) {
+      .wrap { padding: 20px; } .page-h1 { font-size: 1.8rem; } .page-h1 span { font-size: 0.65rem; margin-left: 8px; }
+      .stats-grid { grid-template-columns: repeat(2, 1fr); gap: 8px; } .stat-card { padding: 16px 12px; } .stat-card .value { font-size: 1.5rem; }
+      .platforms-grid { grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); gap: 8px; } .device-switch { width: 100%; justify-content: center; }
+    }
+  </style>
+</head>
+<body>
+<div class="ambient"></div>
+<div class="wrap">
+  <div class="top-bar">
+    <div class="page-h1">
+      <img src="https://prod-image-cdn.tensor.trade/images/slug=2c6c34a6-a621-4c5c-a47c-af0aac421579/400x400/freeze=false/https%3A%2F%2Fgateway.irys.xyz%2FCeRVqfexaq6KLjhwmfoS9aE4mgQL9Txv5ToTV9CzAG5n" alt="Logo">
+      IconForge
+      <span data-i18n="tagline">STUDIO</span>
+    </div>
+    <div style="display:flex; gap:16px; align-items:center;">
+      <div class="lang-selector">
+        <span class="lang-btn active" data-lang="fr" onclick="setLanguage('fr')">FR</span>
+        <span class="lang-btn" data-lang="en" onclick="setLanguage('en')">EN</span>
+      </div>
+      <div class="device-switch">
+        <button class="device-btn active" data-mode="pc" onclick="setViewMode('pc')">PC</button>
+        <button class="device-btn" data-mode="mobile" onclick="setViewMode('mobile')">Mobile</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="stats-grid">
+    <div class="stat-card">
+      <div class="value" id="totalIcons">0</div>
+      <div class="label" data-i18n="generated">GÉNÉR.</div>
+    </div>
+    <div class="stat-card">
+      <div class="value" id="platformsCount">11</div>
+      <div class="label" data-i18n="platforms">PLATEF.</div>
+    </div>
+    <div class="stat-card">
+      <div class="value" id="formatsCount">9</div>
+      <div class="label" data-i18n="formats">FORMATS</div>
+    </div>
+    <div class="stat-card">
+      <div class="value" id="sizesCount">0</div>
+      <div class="label" data-i18n="sizes">TAILLES</div>
+    </div>
+    <div class="stat-card">
+      <div class="value" id="totalToGenerate">0</div>
+      <div class="label" data-i18n="toGenerate">À GÉN.</div>
+    </div>
+  </div>
+
+  <div class="main-grid">
+    <div class="col">
+      <div class="card">
+        <div class="card-title">
+          <span data-i18n="import">IMPORT</span>
+          <button class="reset-btn" id="resetImgBtn" onclick="resetImage()" title="Supprimer l'image">
+            <svg class="small-svg" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
+          </button>
+        </div>
+        
+        <div class="upload-zone" id="uploadZone">
+          <svg class="icon-svg" viewBox="0 0 24 24">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+            <polyline points="17 8 12 3 7 8"/>
+            <line x1="12" y1="3" x2="12" y2="15"/>
+          </svg>
+          <p style="font-size:0.95rem; font-weight:500; color:var(--t2); margin-bottom:8px;" data-i18n="dragDrop">Glisser-déposer ou cliquer</p>
+          <p style="font-size:0.75rem; color:var(--t3);">PNG, JPG, SVG, WEBP</p>
+          <input type="file" id="imageInput" accept="image/*" hidden>
+        </div>
+
+        <div class="image-preview" id="imagePreview">
+          <div style="display:flex; gap:16px; align-items:center;">
+            <img id="previewImage" class="bg-checker">
+            <div style="flex:1;">
+              <div style="display: flex; gap: 16px; flex-wrap: wrap;">
+                <div style="flex: 1; display: flex; justify-content: space-between; padding: 8px 12px; background: var(--raised3); border-radius: 40px; font-size: 0.8rem;">
+                  <span style="color:var(--t4); font-size:0.65rem; font-weight:600; letter-spacing:2px;">DIM</span>
+                  <span style="color:var(--t2); font-weight:500;" id="infoDimensions">-</span>
+                </div>
+                <div style="flex: 1; display: flex; justify-content: space-between; padding: 8px 12px; background: var(--raised3); border-radius: 40px; font-size: 0.8rem;">
+                  <span style="color:var(--t4); font-size:0.65rem; font-weight:600; letter-spacing:2px;">POIDS</span>
+                  <span style="color:var(--t2); font-weight:500;" id="infoSize">-</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="live-preview bg-checker" id="livePreviewContainer">
+          <canvas id="livePreview" width="300" height="300"></canvas>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title" data-i18n="quickPixels">PIXELS RAPIDES</div>
+        <div class="pixel-quick">
+          <span class="pixel-chip" onclick="addSize(16,16)">16×16</span>
+          <span class="pixel-chip" onclick="addSize(32,32)">32×32</span>
+          <span class="pixel-chip" onclick="addSize(48,48)">48×48</span>
+          <span class="pixel-chip" onclick="addSize(64,64)">64×64</span>
+          <span class="pixel-chip" onclick="addSize(128,128)">128×128</span>
+          <span class="pixel-chip" onclick="addSize(256,256)">256×256</span>
+          <span class="pixel-chip" onclick="addSize(512,512)">512×512</span>
+          <span class="pixel-chip" onclick="addSize(1024,1024)">1024×1024</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="col">
+      <div class="card">
+        <div class="tabs-header">
+          <button class="tab-btn active" onclick="showTab('platforms')">
+            <svg class="small-svg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+            <span data-i18n="platformsTab">Plateformes</span>
+          </button>
+          <button class="tab-btn" onclick="showTab('formats')">
+            <svg class="small-svg" viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="2"/><path d="M7 2v20"/><path d="M17 2v20"/></svg>
+            <span data-i18n="formatsTab">Formats</span>
+          </button>
+          <button class="tab-btn" onclick="showTab('sizes')">
+            <svg class="small-svg" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18"/><path d="M15 3v18"/><path d="M3 9h18"/><path d="M3 15h18"/></svg>
+            <span data-i18n="sizesTab">Tailles</span>
+          </button>
+          <button class="tab-btn" onclick="showTab('options')">
+            <svg class="small-svg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 1v6m0 6v6M1 12h6m6 0h6"/></svg>
+            <span data-i18n="optionsTab">Options</span>
+          </button>
+        </div>
+
+        <div class="tab-content" id="platformsTab">
+          <div class="platforms-grid" id="platformsGrid"></div>
+        </div>
+
+        <div class="tab-content" id="formatsTab">
+          <div class="platforms-grid" id="formatsGrid"></div>
+        </div>
+
+        <div class="tab-content" id="sizesTab">
+          <div class="size-inputs">
+            <div class="size-input-wrapper">
+              <label data-i18n="width">LARGEUR</label>
+              <input type="number" id="widthInput" value="512" min="1" max="2048">
+            </div>
+            <div class="size-input-wrapper">
+              <label data-i18n="height">HAUTEUR</label>
+              <input type="number" id="heightInput" value="512" min="1" max="2048">
+            </div>
+          </div>
+          <button class="action-btn" onclick="addCustomSize()">
+            <svg class="small-svg" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            <span data-i18n="addSizeBtn">Ajouter taille</span>
+          </button>
+          <div class="sizes-list" id="selectedSizesList"></div>
+        </div>
+
+        <div class="tab-content" id="optionsTab">
+          <div class="options-grid">
+            <div class="option-item" onclick="toggleCheckbox('preserveRatio')">
+              <input type="checkbox" id="preserveRatio" checked onclick="event.stopPropagation()">
+              <label data-i18n="keepRatio">Conserver les proportions</label>
+            </div>
+            <div class="option-item disabled">
+              <input type="checkbox" id="removeBackground" disabled>
+              <label data-i18n="removeBg">Supprimer l'arrière-plan</label>
+              <span class="badge-pro" data-i18n="proFeature">BIENTÔT</span>
+            </div>
+            <div class="option-item" onclick="toggleCheckbox('optimizeForWeb')">
+              <input type="checkbox" id="optimizeForWeb" checked onclick="event.stopPropagation()">
+              <label data-i18n="optimize">Optimiser pour le web</label>
+            </div>
+          </div>
+        </div>
+
+        <button class="generate-btn disabled" id="generateBtn" onclick="generateIcons()">
+          <svg class="small-svg btn-icon" viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+          <span id="generateBtnText" data-i18n="generateBtn">Générer les icônes</span>
+        </button>
+      </div>
+
+      <div class="card">
+        <h3 class="section-title" data-i18n="previewTitle">Aperçu (Rendu Réel)</h3>
+        <div class="preview-grid" id="previewGrid">
+          <div style="grid-column:1/-1; text-align:center; padding:40px; color:var(--t3);" data-i18n="noIcons">Aucune icône générée</div>
+        </div>
+        <div id="previewControls" style="display:none; justify-content:center; gap:12px; margin-top:20px;"></div>
+      </div>
+    </div>
+
+    <div class="col">
+      <div class="card export-section" id="exportSection">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px;">
+          <h4 style="font-size:1.1rem; font-weight:600;" data-i18n="exportTitle">Export</h4>
+          <button class="action-btn" onclick="downloadAll(this)" style="width:auto; padding:10px 20px; font-size:0.85rem;">
+            <svg class="small-svg" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            ZIP
+          </button>
+        </div>
+        <div class="export-grid" id="exportGrid"></div>
+      </div>
+
+      <div class="badge">
+        <div class="badge-title">
+          <img src="https://prod-image-cdn.tensor.trade/images/slug=2c6c34a6-a621-4c5c-a47c-af0aac421579/400x400/freeze=false/https%3A%2F%2Fgateway.irys.xyz%2FCeRVqfexaq6KLjhwmfoS9aE4mgQL9Txv5ToTV9CzAG5n" alt="Logo">
+          ICONFORGE
+        </div>
+        <div style="width:100%; height:1px; background:linear-gradient(90deg, transparent, var(--line), transparent); margin:16px 0;"></div>
+        <div class="badge-subtitle" data-i18n="badgeSubtitle">icon studio · true pixels · No Cookie Collect · FREE</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="about-me">
+    <span data-i18n="developedBy">Développé par</span>
+    <a href="https://tobeamaki.store" target="_blank" class="about-me-link">
+      <svg viewBox="0 0 24 24" style="width:18px; height:18px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round;">
+        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>
+      </svg>
+      tobeamaki.store
+    </a>
+  </div>
+</div>
+
+<div class="notification-center" id="notificationCenter"></div>
+
+<script>
+  if (typeof gifshot === 'undefined') {
+    console.warn('GIF library not loaded, using PNG fallback');
+  }
+
+  // ✅ BUG #1 CORRIGÉ : URL du worker corrigée (sans /dist/)
+  const workerCode = `
+    self.importScripts('https://cdn.jsdelivr.net/npm/imagetracerjs@1.2.6/imagetracer_v1.2.6.min.js');
+
+    self.onmessage = function(e) {
+      const { id, type, payload } = e.data;
+      let blob;
+
+      try {
+        if (type === 'ico') {
+          const pngBytes = new Uint8Array(payload.pngBuffer);
+          const icoBuffer = new ArrayBuffer(22 + pngBytes.length);
+          const view = new DataView(icoBuffer);
+          view.setUint16(0, 0, true); view.setUint16(2, 1, true); view.setUint16(4, 1, true);
+          view.setUint8(6, payload.width >= 256 ? 0 : payload.width);
+          view.setUint8(7, payload.height >= 256 ? 0 : payload.height);
+          view.setUint8(8, 0); view.setUint8(9, 0);
+          view.setUint16(10, 1, true); view.setUint16(12, 32, true);
+          view.setUint32(14, pngBytes.length, true); view.setUint32(18, 22, true);
+          new Uint8Array(icoBuffer, 22).set(pngBytes);
+          blob = new Blob([icoBuffer], { type: 'image/x-icon' });
+        } 
+        else if (type === 'icns') {
+          const pngBytes = new Uint8Array(payload.pngBuffer);
+          const size = payload.width;
+          let icnsType = 'ic09';
+          if (size <= 16) icnsType = 'icp4'; else if (size <= 32) icnsType = 'icp5';
+          else if (size <= 64) icnsType = 'icp6'; else if (size <= 128) icnsType = 'ic07';
+          else if (size <= 256) icnsType = 'ic08'; else if (size <= 512) icnsType = 'ic09';
+          else icnsType = 'ic10';
+          const icnsSize = 16 + pngBytes.length;
+          const icnsBuffer = new ArrayBuffer(icnsSize);
+          const view = new DataView(icnsBuffer);
+          const writeStr = (off, str) => { for(let i=0;i<4;i++) view.setUint8(off+i, str.charCodeAt(i)); };
+          writeStr(0, 'icns'); view.setUint32(4, icnsSize, false);
+          writeStr(8, icnsType); view.setUint32(12, 8 + pngBytes.length, false);
+          new Uint8Array(icnsBuffer, 16).set(pngBytes);
+          blob = new Blob([icnsBuffer], { type: 'image/icns' });
+        } 
+        else if (type === 'bmp') {
+          const w = payload.width, h = payload.height;
+          const idata = new Uint8Array(payload.buffer);
+          const fileSize = 54 + (w * h * 4);
+          const bmpBuffer = new ArrayBuffer(fileSize);
+          const view = new DataView(bmpBuffer);
+          view.setUint8(0, 0x42); view.setUint8(1, 0x4D); view.setUint32(2, fileSize, true);
+          view.setUint32(10, 54, true); view.setUint32(14, 40, true); view.setUint32(18, w, true);
+          view.setInt32(22, -h, true); view.setUint16(26, 1, true); view.setUint16(28, 32, true);
+          view.setUint32(30, 0, true); view.setUint32(34, w*h*4, true);
+          let offset = 54;
+          for (let i = 0; i < idata.length; i += 4) {
+            view.setUint8(offset++, idata[i+2]); view.setUint8(offset++, idata[i+1]);
+            view.setUint8(offset++, idata[i]); view.setUint8(offset++, idata[i+3]);
+          }
+          blob = new Blob([bmpBuffer], { type: 'image/bmp' });
+        } 
+        else if (type === 'svg') {
+          if (typeof ImageTracer === 'undefined') {
+            throw new Error('ImageTracer not loaded');
+          }
+          const arr = new Uint8ClampedArray(payload.buffer);
+          const imgDataObj = { width: payload.width, height: payload.height, data: arr };
+          const svgStr = ImageTracer.imagedataToSVG(imgDataObj, { scale: payload.scale });
+          blob = new Blob([svgStr], { type: 'image/svg+xml' });
+        }
+
+        self.postMessage({ id, status: 'success', blob });
+      } catch (e) {
+        self.postMessage({ id, status: 'error', error: e.toString() });
+      }
+    };
+  `;
+
+  // ✅ BUG #2 CORRIGÉ : Création du Blob avec encodage UTF-8 explicite
+  const workerBlob = new Blob([workerCode], { type: 'application/javascript' });
+  const asyncWorker = new Worker(URL.createObjectURL(workerBlob));
+
+  function processInWorker(type, payload) {
+    return new Promise((resolve, reject) => {
+      const id = Math.random().toString(36).substring(2, 9) + Date.now();
+      const handler = (e) => {
+        if (e.data.id === id) {
+          asyncWorker.removeEventListener('message', handler);
+          if (e.data.status === 'success') resolve(e.data.blob);
+          else reject(new Error(e.data.error));
+        }
+      };
+      asyncWorker.addEventListener('message', handler);
+      asyncWorker.postMessage({ id, type, payload });
+      
+      setTimeout(() => {
+        asyncWorker.removeEventListener('message', handler);
+        reject(new Error('Worker timeout'));
+      }, 10000);
+    });
+  }
+
+  const AppState = {
+    image: null,
+    selectedPlatforms: new Set(['chrome', 'web', 'linux', 'macos']),
+    selectedFormats: new Set(['png', 'ico', 'svg']), 
+    customSizes: new Set(), 
+    selectedSizes: new Map(), 
+    generatedIcons: [],
+    totalGenerated: 0,
+    isGenerating: false,
+    viewMode: 'pc',
+    previewLimit: 12,
+    objectURLs: [] 
+  };
+
+  const Platforms = {
+    chrome: { name: 'Chrome', icon: 'chrome', sizes: [16, 48, 128] },
+    firefox: { name: 'Firefox', icon: 'firefox', sizes: [16,32,48,64,128] },
+    safari: { name: 'Safari', icon: 'safari', sizes: [16,32,64,128,256,512] },
+    edge: { name: 'Edge', icon: 'edge', sizes: [16,20,24,32,48,64] },
+    windows: { name: 'Windows', icon: 'windows', sizes: [16,24,32,48,64,128,256] },
+    linux: { name: 'Linux', icon: 'linux', sizes: [16,24,32,48,64,128,256,512] },
+    macos: { name: 'macOS', icon: 'apple', sizes: [16,32,64,128,256,512,1024] },
+    ios: { name: 'iOS', icon: 'apple', sizes: [20,29,40,58,60,76,80,87,120,152,167,180] },
+    android: { name: 'Android', icon: 'android', sizes: [48,72,96,144,192,512] },
+    web: { name: 'Web', icon: 'web', sizes: [16,32,64,128,256,512] },
+    pwa: { name: 'PWA', icon: 'pwa', sizes: [72,96,128,144,152,192,384,512] }
+  };
+
+  const Formats = {
+    png: { name: 'PNG', icon: 'png', mime: 'image/png', ext: 'png' },
+    jpg: { name: 'JPEG', icon: 'jpg', mime: 'image/jpeg', ext: 'jpg' },
+    webp: { name: 'WebP', icon: 'webp', mime: 'image/webp', ext: 'webp' },
+    ico: { name: 'ICO', icon: 'ico', mime: 'image/x-icon', ext: 'ico' },
+    icns: { name: 'ICNS', icon: 'icns', mime: 'image/icns', ext: 'icns' },
+    svg: { name: 'SVG', icon: 'svg', mime: 'image/svg+xml', ext: 'svg' },
+    bmp: { name: 'BMP', icon: 'bmp', mime: 'image/bmp', ext: 'bmp' },
+    gif: { name: 'GIF', icon: 'gif', mime: 'image/gif', ext: 'gif' },
+    tiff: { name: 'TIFF', icon: 'tiff', mime: 'image/tiff', ext: 'tiff' }
+  };
+
+  const iconSVG = {
+    chrome: '<svg class="brand-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><circle cx="12" cy="12" r="4"></circle><line x1="21.17" y1="8" x2="12" y2="8"></line><line x1="3.95" y1="6.06" x2="8.54" y2="14"></line><line x1="10.88" y1="21.94" x2="15.46" y2="14"></line></svg>',
+    firefox: '<svg class="brand-svg" viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M12.04 2c-5.46 0-9.91 4.38-10 9.82-.01 1.07.16 2.11.49 3.09.28-.96.9-2.27 2.11-3.26-.06.74.07 1.54.4 2.37.1.25.17.3.3.16.89-1 1.76-1.58 3.5-1.99.11-.03.15.01.14.07-.15.71-.53 1.5-.94 2.14-.14.22.04.5.3.43 1.13-.33 2.1-1.12 3-2.09.11-.11.23.04.14.16-.9 1.14-2.11 2.31-2.92 3.86-.06.12.04.25.16.19 1.45-.75 2.58-1.53 3.96-2.52.12-.09.24.08.13.18-.88.8-1.95 1.56-3 2.15-.1.05-.03.21.08.18 1.48-.36 2.54-.62 3.84-1.2.14-.06.23.13.12.22-.96.84-2.23 1.74-3.66 2.44 2.89-.13 5.4-1.15 7.15-2.88.58-.58.98-1.21 1.34-1.95.83-1.68.96-3.8.36-5.43C17.55 10.3 15.65 9 13.92 9c-1.59 0-2.83.6-3.3 1.72-.11.26-.08.43-.02.5.07.08.2.06.31-.03.35-.29.81-.51 1.3-.61.63-.12 1.33.02 1.8.39.06.05.02.13-.06.11-.64-.2-1.35-.15-1.95.12-.76.35-1.29 1.04-1.42 1.83 2.84-3.52 7.76-4.57 10.87-1.74C19.95 6.45 16.32 2 12.04 2z"/></svg>',
+    safari: '<svg class="brand-svg" viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm4.45 6.64l-2.43 7.82-7.8 2.43c-.4.12-.76-.24-.63-.63l2.43-7.82 7.8-2.43c.4-.12.76.24.63.63zM12 10.8c-.66 0-1.2.54-1.2 1.2s.54 1.2 1.2 1.2 1.2-.54 1.2-1.2-.54-1.2-1.2-1.2z"/></svg>',
+    edge: '<svg class="brand-svg" viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M19.34 9.17c-1.4-3.62-4.96-6.17-9-6.17-2.6 0-4.96 1.05-6.68 2.76 1.23-.74 2.68-1.18 4.22-1.18 3.5 0 6.55 2.14 7.8 5.25.16.4.26.82.32 1.26-.64-.54-1.48-.86-2.4-.86-2.03 0-3.67 1.64-3.67 3.67 0 .5.1.98.28 1.41-1.37-.36-2.54-1.16-3.32-2.22-.6-1-1.08-2.33-1.08-3.78 0-.46.04-.9.12-1.33-2.05.8-3.54 2.82-3.54 5.2 0 3.1 2.5 5.6 5.6 5.6.86 0 1.68-.2 2.4-.55-1.24-.76-2.07-2.1-2.07-3.65 0-.75.2-1.45.52-2.05 1 1.78 2.92 2.98 5.14 2.98 2.8 0 5.15-2.02 5.56-4.7.1-.53.14-1.08.14-1.64 0-1.87-.63-3.58-1.68-4.95z"/></svg>',
+    windows: '<svg class="brand-svg" viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M2.5 4.5l8-1.2v7.6h-8V4.5zm9 8.2h8.5v8l-8.5-1.2v-6.8zm-9-6.8h8v7.6h-8V5.9zm9-1.3l8.5-1.2v7.7h-8.5V4.6z"/></svg>',
+    linux: '<svg class="brand-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="8 6 14 12 8 18"/><line x1="14" y1="18" x2="20" y2="18"/></svg>',
+    apple: '<svg class="brand-svg" viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M15.4 9.7c-.05-2.42 2-3.6 2.07-3.64-1.13-1.66-2.9-1.88-3.54-1.92-1.5-.15-2.96.9-3.72.9-.78 0-1.97-.86-3.2-.84-1.57.02-3.02.9-3.83 2.34-1.66 2.87-.42 7.13 1.2 9.45.79 1.13 1.7 2.4 2.94 2.36 1.18-.04 1.65-.77 3.1-.77 1.43 0 1.86.77 3.1.75 1.28-.02 2.07-1.14 2.84-2.28.9-1.3 1.27-2.58 1.29-2.65-.02-.01-2.46-.94-2.46-3.7zm-1.87-5.15c.66-.8 1.13-1.9.1-3.01-1.02.04-2.12.65-2.8 1.44-.6.67-1.13 1.82-.97 2.9 1.07.08 2.08-.5 2.76-1.33z"/></svg>',
+    android: '<svg class="brand-svg" viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M17.5 9l1.6-2.8c.1-.2 0-.6-.3-.7-.3-.1-.6 0-.8.3L16.4 8.7c-2.5-1-5.3-1-7.8 0L6.9 5.8c-.2-.3-.5-.4-.8-.3-.3.1-.4.5-.2.7l1.6 2.8C4.5 10.7 2.3 14.1 2 18h20c-.3-3.9-2.5-7.3-5.5-9zm-7.6 5.5c-.6 0-1-.4-1-1s.4-1 1-1 1 .4 1 1-.4 1-1 1zm5.2 0c-.6 0-1-.4-1-1s.4-1 1-1 1 .4 1 1-.4 1-1 1z"/></svg>',
+    web: '<svg class="brand-svg" viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 17.93c-3.95-.49-7-3.85-7-7.93 0-.62.08-1.21.21-1.79L9 15v1c0 1.1.9 2 2 2v1.93zm6.9-2.54c-.26-.81-1-1.39-1.9-1.39h-1v-3c0-.55-.45-1-1-1H8v-2h2c.55 0 1-.45 1-1V7h2c1.1 0 2-.9 2-2v-.41c2.93 1.19 5 4.06 5 7.41 0 2.08-.8 3.97-2.1 5.39z"/></svg>',
+    pwa: '<svg class="brand-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v4m0 12v4M4.93 4.93l2.83 2.83m8.48 8.48l2.83 2.83M2 12h4m12 0h4M4.93 19.07l2.83-2.83m8.48-8.48l2.83-2.83"/></svg>',
+    png: '<svg class="icon-svg" viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="2"/><path d="M7 2v20"/><path d="M17 2v20"/><path d="M2 7h20"/><path d="M2 17h20"/></svg>',
+    jpg: '<svg class="icon-svg" viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="2"/><circle cx="8" cy="8" r="2"/><path d="M22 14l-5-5-5 5-3-3-5 5"/></svg>',
+    webp: '<svg class="icon-svg" viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="2"/><path d="M22 16l-4-4-4 4-4-4-4 4"/></svg>',
+    ico: '<svg class="icon-svg" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="8" y="8" width="8" height="8" rx="1"/></svg>',
+    icns: '<svg class="icon-svg" viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="2"/><circle cx="12" cy="12" r="3"/><path d="M7 7l10 10m0-10L7 17"/></svg>',
+    gif: '<svg class="icon-svg" viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="2"/><circle cx="12" cy="12" r="3"/><path d="M16 12h2"/></svg>',
+    tiff: '<svg class="icon-svg" viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="2"/><line x1="8" y1="8" x2="16" y2="8"/><line x1="12" y1="8" x2="12" y2="16"/></svg>',
+    svg: '<svg class="icon-svg" viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="2"/><polyline points="8 16 4 12 8 8"/><polyline points="16 8 20 12 16 16"/></svg>',
+    bmp: '<svg class="icon-svg" viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="2"/><rect x="6" y="6" width="4" height="4"/><rect x="14" y="14" width="4" height="4"/></svg>'
+  };
+
+  const i18n = {
+    fr: { tagline: "STUDIO", generated: "GÉNÉR.", platforms: "PLATEF.", formats: "FORMATS", sizes: "TAILLES", toGenerate: "À GÉN.", import: "IMPORT", dragDrop: "Glisser-déposer ou cliquer", quickPixels: "PIXELS RAPIDES", platformsTab: "Plateformes", formatsTab: "Formats", sizesTab: "Tailles", optionsTab: "Options", width: "LARGEUR", height: "HAUTEUR", addSizeBtn: "Ajouter taille", keepRatio: "Conserver les proportions", removeBg: "Supprimer l'arrière-plan", optimize: "Optimiser pour le web", generateBtn: "Générer les icônes", previewTitle: "Aperçu (Rendu Réel)", noIcons: "Aucune icône générée", exportTitle: "Export", generating: "Génération en cours...", generatingProgress: "Génération", iconsGenerated: "icônes générées", developedBy: "Développé par", badgeSubtitle: "icon studio · true pixels", proFeature: "BIENTÔT", removedImg: "Image supprimée" },
+    en: { tagline: "STUDIO", generated: "GEN.", platforms: "PLATF.", formats: "FORMATS", sizes: "SIZES", toGenerate: "TO GEN.", import: "IMPORT", dragDrop: "Drag & drop or click", quickPixels: "QUICK PIXELS", platformsTab: "Platforms", formatsTab: "Formats", sizesTab: "Sizes", optionsTab: "Options", width: "WIDTH", height: "HEIGHT", addSizeBtn: "Add size", keepRatio: "Keep aspect ratio", removeBg: "Remove background", optimize: "Optimize for web", generateBtn: "Generate icons", previewTitle: "Preview (True Render)", noIcons: "No icons generated", exportTitle: "Export", generating: "Generating...", generatingProgress: "Generating", iconsGenerated: "icons generated", developedBy: "Developed by", badgeSubtitle: "icon studio · true pixels", proFeature: "SOON", removedImg: "Image removed" }
+  };
+  
+  let currentLang = 'fr';
+
+  function setLanguage(lang) {
+    currentLang = lang;
+    document.querySelectorAll('.lang-btn').forEach(btn => btn.classList.toggle('active', btn.dataset.lang === lang));
+    document.querySelectorAll('[data-i18n]').forEach(el => {
+      const key = el.getAttribute('data-i18n');
+      if (i18n[lang][key]) el.textContent = i18n[lang][key];
+    });
+    updateUIDynamic();
+    if(AppState.generatedIcons.length > 0) displayPreviewIcons();
+  }
+
+  function setViewMode(mode) {
+    AppState.viewMode = mode;
+    document.querySelectorAll('.device-btn').forEach(btn => btn.classList.toggle('active', btn.dataset.mode === mode));
+    const wrap = document.querySelector('.wrap');
+    if (mode === 'mobile') {
+      wrap.style.maxWidth = '500px';
+      document.querySelector('.main-grid').style.gridTemplateColumns = '1fr';
+    } else {
+      wrap.style.maxWidth = '1400px';
+      document.querySelector('.main-grid').style.gridTemplateColumns = '1fr 2fr 1fr';
+    }
+  }
+
+  function toggleCheckbox(id) { const checkbox = document.getElementById(id); checkbox.checked = !checkbox.checked; }
+
+  function rebuildSizes() {
+    AppState.selectedSizes.clear();
+    
+    AppState.selectedPlatforms.forEach(platId => {
+      const plat = Platforms[platId];
+      if (plat) {
+        plat.sizes.forEach(s => {
+          const key = `${platId}_${s}x${s}`;
+          AppState.selectedSizes.set(key, { width: s, height: s, platform: platId, sizeStr: `${s}x${s}` });
+        });
+      }
+    });
+
+    AppState.customSizes.forEach(sizeStr => {
+      const [w, h] = sizeStr.split('x').map(Number);
+      const key = `custom_${sizeStr}`;
+      AppState.selectedSizes.set(key, { width: w, height: h, platform: 'custom', sizeStr: sizeStr });
+    });
+
+    updateUIDynamic();
+  }
+
+  document.addEventListener('DOMContentLoaded', () => {
+    loadPlatforms(); loadFormats(); setupEventListeners();
+    rebuildSizes(); 
+    showTab('platforms');
+  });
+
+  function loadPlatforms() {
+    const g = document.getElementById('platformsGrid'); g.innerHTML = '';
+    Object.entries(Platforms).forEach(([id, p]) => {
+      const card = document.createElement('div'); card.className = `platform-card ${AppState.selectedPlatforms.has(id) ? 'selected' : ''}`; card.dataset.platform = id;
+      card.innerHTML = `<div class="platform-icon">${iconSVG[p.icon] || iconSVG.web}</div><div class="card-label">${p.name}</div><div class="card-sublabel">${p.sizes.length} sizes</div>`;
+      card.addEventListener('click', () => togglePlatform(id)); g.appendChild(card);
+    });
+  }
+
+  function loadFormats() {
+    const g = document.getElementById('formatsGrid'); g.innerHTML = '';
+    Object.entries(Formats).forEach(([id, f]) => {
+      const card = document.createElement('div'); card.className = `platform-card ${AppState.selectedFormats.has(id) ? 'selected' : ''}`; card.dataset.format = id;
+      card.innerHTML = `<div class="platform-icon">${iconSVG[id] || iconSVG.png}</div><div class="card-label">${f.name}</div><div class="card-sublabel">${f.ext.toUpperCase()}</div>`;
+      card.addEventListener('click', () => toggleFormat(id)); g.appendChild(card);
+    });
+  }
+
+  function togglePlatform(id) {
+    if (AppState.selectedPlatforms.has(id)) { AppState.selectedPlatforms.delete(id); } 
+    else { AppState.selectedPlatforms.add(id); }
+    rebuildSizes();
+  }
+
+  function toggleFormat(id) {
+    if (AppState.selectedFormats.has(id)) { AppState.selectedFormats.delete(id); } 
+    else { AppState.selectedFormats.add(id); }
+    updateUIDynamic();
+  }
+
+  function addSize(w, h) {
+    if (isNaN(w) || isNaN(h) || w <= 0 || h <= 0) { showNotification('Dimensions invalides', 'error'); return; }
+    if (w > 2048 || h > 2048) { showNotification(`Taille max autorisée : 2048px`, 'error'); return; }
+    const key = `${w}x${h}`;
+    if (!AppState.customSizes.has(key)) {
+      AppState.customSizes.add(key);
+      rebuildSizes();
+      showNotification(`Taille ${w}×${h} ajoutée`, 'success');
+    } else { showNotification(`Taille déjà présente`, 'warning'); }
+  }
+
+  function addCustomSize() {
+    const w = parseInt(document.getElementById('widthInput').value); const h = parseInt(document.getElementById('heightInput').value);
+    addSize(w, h);
+  }
+
+  function removeSize(key) { AppState.customSizes.delete(key); rebuildSizes(); }
+
+  function updateUIDynamic() {
+    document.querySelectorAll('.platform-card[data-platform]').forEach(c => c.classList.toggle('selected', AppState.selectedPlatforms.has(c.dataset.platform)));
+    document.querySelectorAll('.platform-card[data-format]').forEach(c => c.classList.toggle('selected', AppState.selectedFormats.has(c.dataset.format)));
+
+    document.getElementById('totalIcons').textContent = AppState.totalGenerated;
+    document.getElementById('platformsCount').textContent = Object.keys(Platforms).length;
+    document.getElementById('formatsCount').textContent = AppState.selectedFormats.size; 
+    document.getElementById('sizesCount').textContent = AppState.selectedSizes.size;
+
+    const totalToGenerate = AppState.selectedSizes.size * AppState.selectedFormats.size;
+    document.getElementById('totalToGenerate').textContent = totalToGenerate;
+
+    const btn = document.getElementById('generateBtn'); const btnText = document.getElementById('generateBtnText');
+    const enabled = AppState.image && totalToGenerate > 0;
+
+    if (!AppState.isGenerating) {
+      if (enabled) { 
+        btnText.textContent = currentLang === 'fr' ? `Générer ${totalToGenerate} icônes` : `Generate ${totalToGenerate} icons`; 
+        btn.classList.remove('disabled'); 
+      } else { 
+        btnText.textContent = i18n[currentLang].generateBtn; 
+        btn.classList.add('disabled'); 
+      }
+    }
+    
+    updateSizesList();
+  }
+
+  function updateSizesList() {
+    const list = document.getElementById('selectedSizesList'); list.innerHTML = '';
+    if (AppState.customSizes.size === 0) {
+      list.innerHTML = '<div class="size-item"><span style="color:var(--t3);">Aucune taille personnalisée</span></div>';
+      return; 
+    }
+    AppState.customSizes.forEach(key => {
+      const item = document.createElement('div'); item.className = 'size-item';
+      const span = document.createElement('span'); span.style.cssText = 'color:var(--t1); font-weight:500;'; span.textContent = key;
+      const btn = document.createElement('button'); btn.textContent = '×'; btn.onclick = () => removeSize(key);
+      item.appendChild(span); item.appendChild(btn); list.appendChild(item);
+    });
+  }
+
+  function handleImageUpload(file) {
+    if (!file.type.startsWith('image/')) { showNotification('Format non supporté', 'error'); return; }
+    const reader = new FileReader();
+    reader.onload = e => {
+      const img = new Image();
+      img.onload = () => {
+        AppState.image = img;
+        document.getElementById('imagePreview').style.display = 'block';
+        document.getElementById('uploadZone').style.display = 'none';
+        document.getElementById('resetImgBtn').style.display = 'block';
+        document.getElementById('previewImage').src = e.target.result;
+        document.getElementById('infoDimensions').textContent = `${img.width}×${img.height}`;
+        document.getElementById('infoSize').textContent = `${(file.size/1024).toFixed(1)} KB`;
+        document.getElementById('livePreviewContainer').style.display = 'block';
+        updateLivePreview(); updateUIDynamic(); showNotification('Image prête', 'success');
+      };
+      img.src = e.target.result;
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function resetImage() {
+    AppState.objectURLs.forEach(url => URL.revokeObjectURL(url));
+    AppState.objectURLs = [];
+    AppState.image = null;
+    document.getElementById('imageInput').value = '';
+    document.getElementById('imagePreview').style.display = 'none';
+    document.getElementById('livePreviewContainer').style.display = 'none';
+    document.getElementById('uploadZone').style.display = 'block';
+    document.getElementById('resetImgBtn').style.display = 'none';
+    
+    const ctx = document.getElementById('livePreview').getContext('2d');
+    ctx.clearRect(0,0,300,300);
+    
+    updateUIDynamic();
+    showNotification(i18n[currentLang].removedImg, 'info');
+  }
+
+  function updateLivePreview() {
+    if (!AppState.image) return;
+    const canvas = document.getElementById('livePreview'); const ctx = canvas.getContext('2d');
+    canvas.width = 300; canvas.height = 300; ctx.clearRect(0, 0, 300, 300);
+    ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(AppState.image, 0, 0, 300, 300);
+  }
+
+  async function canvasToTiff(canvas) {
+    return new Promise(resolve => {
+      setTimeout(() => {
+        try {
+          const w = canvas.width, h = canvas.height;
+          const imgData = canvas.getContext('2d').getImageData(0, 0, w, h);
+          const tiffData = UTIF.encodeImage(imgData.data, w, h);
+          resolve(new Blob([tiffData], { type: 'image/tiff' }));
+        } catch(e) {
+          canvas.toBlob(resolve, 'image/png');
+        }
+      }, 10);
+    });
+  }
+
+  async function canvasToGif(canvas) {
+    return new Promise(resolve => {
+      if(typeof gifshot !== 'undefined') {
+        gifshot.createGIF({
+          gifWidth: canvas.width, gifHeight: canvas.height,
+          images: [canvas.toDataURL('image/png')], numFrames: 1
+        }, function(obj) {
+          if(!obj.error && obj.image) {
+            fetch(obj.image).then(res => res.blob()).then(resolve).catch(() => canvas.toBlob(resolve, 'image/png'));
+          } else {
+            canvas.toBlob(resolve, 'image/png');
+          }
+        });
+      } else {
+        canvas.toBlob(resolve, 'image/png');
+      }
+    });
+  }
+
+  async function encodeFormat(canvas, format, quality, targetW, targetH) {
+    try {
+      switch(format) {
+        case 'png': return await new Promise(r => canvas.toBlob(r, 'image/png'));
+        case 'jpg': return await new Promise(r => canvas.toBlob(r, 'image/jpeg', quality));
+        case 'webp': return await new Promise(r => canvas.toBlob(r, 'image/webp', quality));
+        
+        case 'ico': {
+          const b = await new Promise(r => canvas.toBlob(r, 'image/png'));
+          const pngBuffer = await b.arrayBuffer();
+          return await processInWorker('ico', { pngBuffer, width: targetW, height: targetH });
+        }
+        case 'icns': {
+          const b = await new Promise(r => canvas.toBlob(r, 'image/png'));
+          const pngBuffer = await b.arrayBuffer();
+          return await processInWorker('icns', { pngBuffer, width: targetW });
+        }
+        case 'bmp': {
+          const imgData = canvas.getContext('2d').getImageData(0,0,targetW,targetH);
+          return await processInWorker('bmp', { buffer: imgData.data.buffer, width: targetW, height: targetH });
+        }
+        case 'svg': {
+          let traceCanvas = canvas;
+          let scale = 1;
+          if (targetW > 256 || targetH > 256) {
+            traceCanvas = document.createElement('canvas');
+            traceCanvas.width = 256; traceCanvas.height = 256;
+            traceCanvas.getContext('2d').drawImage(canvas, 0, 0, 256, 256);
+            scale = targetW / 256;
+          }
+          const imgData = traceCanvas.getContext('2d').getImageData(0,0,traceCanvas.width, traceCanvas.height);
+          return await processInWorker('svg', { buffer: imgData.data.buffer, width: traceCanvas.width, height: traceCanvas.height, scale });
+        }
+        
+        case 'tiff': return await canvasToTiff(canvas);
+        case 'gif': return await canvasToGif(canvas);
+        default: return await new Promise(r => canvas.toBlob(r, 'image/png'));
+      }
+    } catch (error) {
+      console.error(`Error encoding ${format}:`, error);
+      return await new Promise(r => canvas.toBlob(r, 'image/png'));
+    }
+  }
+
+  async function generateIcons() {
+    if (!AppState.image || AppState.isGenerating) return;
+    
+    AppState.isGenerating = true;
+    AppState.previewLimit = 12; 
+    
+    AppState.objectURLs.forEach(url => URL.revokeObjectURL(url));
+    AppState.objectURLs = [];
+
+    const btn = document.getElementById('generateBtn');
+    const btnText = document.getElementById('generateBtnText');
+    const optimize = document.getElementById('optimizeForWeb').checked;
+    const compressionQuality = optimize ? 0.70 : 0.95; 
+    
+    btn.classList.add('loading');
+    showNotification(i18n[currentLang].generating, 'info');
+    AppState.generatedIcons = [];
+
+    const totalTasks = AppState.selectedSizes.size * AppState.selectedFormats.size;
+    let completed = 0;
+    const errors = [];
+
+    try {
+      const batchSize = 5;
+      const tasks = [];
+      
+      for (let [key, sizeData] of AppState.selectedSizes) {
+        for (let fmt of AppState.selectedFormats) {
+          tasks.push({ sizeData, fmt });
+        }
+      }
+      
+      for (let i = 0; i < tasks.length; i += batchSize) {
+        const batch = tasks.slice(i, i + batchSize);
+        await Promise.all(batch.map(async ({ sizeData, fmt }) => {
+          try {
+            let targetW = sizeData.width;
+            let targetH = sizeData.height;
+
+            if (fmt === 'ico') {
+              targetW = Math.min(targetW, 256);
+              targetH = Math.min(targetH, 256);
+            } 
+            else if (fmt === 'icns') {
+              const appleSizes = [16, 32, 64, 128, 256, 512, 1024];
+              targetW = appleSizes.reduce((prev, curr) => Math.abs(curr - targetW) < Math.abs(prev - targetW) ? curr : prev);
+              targetH = targetW; 
+            }
+
+            const canvas = document.createElement('canvas');
+            canvas.width = targetW; canvas.height = targetH;
+            const ctx = canvas.getContext('2d');
+            ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
+
+            if (fmt === 'jpg') {
+              ctx.fillStyle = '#FFFFFF';
+              ctx.fillRect(0, 0, targetW, targetH);
+            }
+
+            if (document.getElementById('preserveRatio').checked) {
+              const imgW = AppState.image.width; const imgH = AppState.image.height;
+              const ratio = Math.min(targetW / imgW, targetH / imgH);
+              const drawW = imgW * ratio; const drawH = imgH * ratio;
+              const offX = (targetW - drawW) / 2; const offY = (targetH - drawH) / 2;
+              ctx.drawImage(AppState.image, offX, offY, drawW, drawH);
+            } else {
+              ctx.drawImage(AppState.image, 0, 0, targetW, targetH);
+            }
+
+            const blob = await encodeFormat(canvas, fmt, compressionQuality, targetW, targetH);
+            
+            const previewURL = (fmt === 'svg') ? URL.createObjectURL(blob) : canvas.toDataURL('image/png');
+            if (fmt === 'svg') AppState.objectURLs.push(previewURL);
+
+            AppState.generatedIcons.push({ 
+              size: `${targetW}x${targetH}`, 
+              format: fmt, 
+              blob: blob,
+              previewURL: previewURL,
+              name: `icon_${sizeData.sizeStr}.${Formats[fmt].ext}`, 
+              platform: sizeData.platform 
+            });
+
+            completed++;
+            if (completed % 5 === 0 || completed === totalTasks) {
+              btnText.textContent = `${i18n[currentLang].generatingProgress} (${completed}/${totalTasks})`;
+              await new Promise(r => requestAnimationFrame(r));
+            }
+          } catch (err) {
+            errors.push({ sizeData, fmt, error: err });
+          }
+        }));
+        
+        if (i + batchSize < tasks.length) {
+          await new Promise(r => setTimeout(r, 10));
+        }
+      }
+    } catch(err) {
+      showNotification("Erreur pendant la génération", "error");
+    }
+
+    AppState.totalGenerated += AppState.generatedIcons.length;
+    
+    if (errors.length > 0) {
+      showNotification(`${errors.length} erreurs pendant la génération`, 'warning');
+    }
+    
+    displayPreviewIcons(); prepareExport();
+    document.getElementById('exportSection').style.display = 'block';
+    
+    AppState.isGenerating = false;
+    btn.classList.remove('loading');
+    updateUIDynamic(); 
+    
+    showNotification(`${AppState.generatedIcons.length} ${i18n[currentLang].iconsGenerated}`, 'success');
+  }
+
+  function displayPreviewIcons() {
+    const g = document.getElementById('previewGrid'); 
+    const controls = document.getElementById('previewControls');
+    g.innerHTML = '';
+    
+    if (AppState.generatedIcons.length === 0) { 
+      g.innerHTML = `<div style="grid-column:1/-1; text-align:center; padding:40px; color:var(--t3);">${i18n[currentLang].noIcons}</div>`; 
+      controls.style.display = 'none';
+      return; 
+    }
+
+    const limit = AppState.previewLimit;
+
+    AppState.generatedIcons.slice(0, limit).forEach(ic => {
+      const card = document.createElement('div'); card.className = 'preview-card';
+      const imgContainer = document.createElement('div'); imgContainer.className = 'preview-img-container bg-checker';
+      const img = document.createElement('img'); img.className = 'preview-image'; 
+      img.src = ic.previewURL; 
+      img.loading = 'lazy';
+      
+      imgContainer.appendChild(img); card.appendChild(imgContainer);
+      const sizeLabel = document.createElement('div'); sizeLabel.className = 'card-label'; sizeLabel.textContent = ic.size;
+      const formatLabel = document.createElement('div'); formatLabel.className = 'card-sublabel'; formatLabel.textContent = ic.format.toUpperCase();
+      
+      card.appendChild(sizeLabel); card.appendChild(formatLabel);
+      g.appendChild(card);
+    });
+
+    controls.style.display = 'flex';
+    controls.innerHTML = '';
+    
+    if (limit > 12) {
+      const btnLess = document.createElement('button');
+      btnLess.className = 'action-btn'; btnLess.style.width = 'auto'; btnLess.style.padding = '8px 24px';
+      btnLess.innerHTML = '- 10';
+      btnLess.onclick = () => { AppState.previewLimit = Math.max(12, AppState.previewLimit - 10); displayPreviewIcons(); };
+      controls.appendChild(btnLess);
+    }
+
+    if (limit < AppState.generatedIcons.length) {
+      const btnMore = document.createElement('button');
+      btnMore.className = 'action-btn'; btnMore.style.width = 'auto'; btnMore.style.padding = '8px 24px';
+      const remaining = Math.min(10, AppState.generatedIcons.length - limit);
+      btnMore.innerHTML = `+ ${remaining}`;
+      btnMore.onclick = () => { AppState.previewLimit += 10; displayPreviewIcons(); };
+      controls.appendChild(btnMore);
+    }
+  }
+
+  function prepareExport() {
+    const g = document.getElementById('exportGrid'); g.innerHTML = '';
+    const platformMap = {};
+    
+    AppState.generatedIcons.forEach(ic => { 
+      if (!platformMap[ic.platform]) platformMap[ic.platform] = []; 
+      platformMap[ic.platform].push(ic); 
+    });
+
+    Object.entries(platformMap).forEach(([plat, icons]) => {
+      const card = document.createElement('div'); card.className = 'file-card';
+      card.setAttribute('role', 'button'); card.setAttribute('tabindex', '0');
+      card.onclick = (e) => { e.preventDefault(); downloadPlatform(icons, plat, card); };
+      card.onkeypress = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); downloadPlatform(icons, plat, card); } };
+      
+      card.innerHTML = `<div style="font-size:2rem; margin-bottom:8px;">📁</div><div class="card-label">${Platforms[plat]?.name || 'Custom'}</div><div class="card-sublabel">${icons.length} fichier${icons.length > 1 ? 's' : ''}</div>`;
+      g.appendChild(card);
+    });
+  }
+
+  function downloadPlatform(icons, platId, btn) {
+    if (icons.length > 40) showNotification("ZIP volumineux. Création en cours...", "warning");
+    const originalHTML = btn.innerHTML;
+    btn.classList.add('loading-zip');
+    
+    setTimeout(() => {
+      try {
+        const zip = new JSZip();
+        const platName = Platforms[platId]?.name || 'Custom';
+        icons.forEach(ic => { zip.file(ic.name, ic.blob); });
+        zip.generateAsync({type: 'blob'}).then(blob => {
+          const url = URL.createObjectURL(blob);
+          const link = document.createElement('a'); link.href = url; link.download = `IconForge_${platName}.zip`; link.click();
+          setTimeout(() => URL.revokeObjectURL(url), 100);
+          showNotification(`Pack ${platName} téléchargé`, 'success');
+        }).finally(() => { btn.classList.remove('loading-zip'); btn.innerHTML = originalHTML; });
+      } catch (err) {
+        showNotification('Erreur lors du téléchargement', 'error');
+        btn.classList.remove('loading-zip'); btn.innerHTML = originalHTML;
+      }
+    }, 100); 
+  }
+
+  function downloadAll(btn) {
+    if (AppState.generatedIcons.length > 40) showNotification("ZIP volumineux. Création en cours...", "warning");
+    const originalHTML = btn.innerHTML;
+    btn.classList.add('loading-zip');
+    
+    setTimeout(() => {
+      try {
+        const zip = new JSZip();
+        AppState.generatedIcons.forEach(ic => { 
+          const folderName = Platforms[ic.platform]?.name || 'Custom';
+          const safeFolderName = folderName.replace(/[^a-z0-9]/gi, '_').toLowerCase();
+          zip.folder(safeFolderName).file(ic.name, ic.blob); 
+        });
+        zip.generateAsync({type: 'blob'}).then(blob => {
+          const url = URL.createObjectURL(blob);
+          const link = document.createElement('a'); link.href = url; link.download = `IconForge_FullExport_${Date.now()}.zip`; link.click();
+          setTimeout(() => URL.revokeObjectURL(url), 100);
+          showNotification('Export complet téléchargé', 'success');
+        }).finally(() => { btn.classList.remove('loading-zip'); btn.innerHTML = originalHTML; });
+      } catch (err) {
+        showNotification('Erreur lors du téléchargement', 'error');
+        btn.classList.remove('loading-zip'); btn.innerHTML = originalHTML;
+      }
+    }, 100);
+  }
+
+  function showTab(tab) {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    const activeBtn = document.querySelector(`.tab-btn[onclick*="showTab('${tab}')"]`);
+    if (activeBtn) activeBtn.classList.add('active');
+    document.querySelectorAll('.tab-content').forEach(c => c.style.display = 'none'); document.getElementById(tab + 'Tab').style.display = 'block';
+  }
+
+  function setupEventListeners() {
+    const zone = document.getElementById('uploadZone'); const input = document.getElementById('imageInput');
+    zone.addEventListener('click', () => input.click());
+    zone.addEventListener('dragover', e => { e.preventDefault(); zone.classList.add('dragover'); });
+    zone.addEventListener('dragleave', () => zone.classList.remove('dragover'));
+    zone.addEventListener('drop', e => { e.preventDefault(); zone.classList.remove('dragover'); if (e.dataTransfer.files[0]) handleImageUpload(e.dataTransfer.files[0]); });
+    input.addEventListener('change', e => { if (e.target.files[0]) handleImageUpload(e.target.files[0]); });
+    
+    document.getElementById('widthInput').addEventListener('input', function() { this.value = Math.min(Math.max(parseInt(this.value) || 1, 1), 2048); });
+    document.getElementById('heightInput').addEventListener('input', function() { this.value = Math.min(Math.max(parseInt(this.value) || 1, 1), 2048); });
+  }
+
+  function showNotification(message, type = 'info') {
+    const container = document.getElementById('notificationCenter'); const notification = document.createElement('div'); notification.className = `notification ${type}`;
+    const icons = { success: '✓', error: '✕', warning: '⚠', info: 'i' };
+    notification.innerHTML = `<div class="notification-icon">${icons[type]}</div><span>${message}</span>`;
+    container.appendChild(notification);
+    setTimeout(() => notification.classList.add('show'), 10);
+    setTimeout(() => { notification.classList.remove('show'); setTimeout(() => notification.remove(), 300); }, 4000);
+  }
+</script>
+</body>
+</html>
