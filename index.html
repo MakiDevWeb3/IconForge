@@ -13,7 +13,6 @@
   <script src="https://cdn.jsdelivr.net/npm/gifshot@0.3.0/build/gifshot.min.js"></script>
 
   <style>
-    /* [Styles identiques - garder tels quels] */
     * { margin: 0; padding: 0; box-sizing: border-box; }
     :root {
       --bg: #0e0e0e; --raised: #161616; --raised2: #1c1c1c; --raised3: #232323;
@@ -129,13 +128,13 @@
     .file-card:hover { background: var(--raised3); border-color: var(--line2); transform: translateY(-2px); }
 
     .notification-center { position: fixed; top: 24px; right: 24px; z-index: 999; display: flex; flex-direction: column; gap: 10px; max-width: 400px; }
-    .notification { background: var(--raised3); border: 1px solid var(--line2); border-radius: 12px; padding: 14px 20px; transform: translateX(120%); transition: transform 0.3s; display: flex; align-items: center; gap: 12px; font-size: 0.9rem; }
+    .notification { background: var(--raised3); border: 1px solid var(--line2); border-radius: 12px; padding: 14px 20px; transform: translateX(120%); transition: transform 0.3s; display: flex; align-items: center; gap: 12px; font-size: 0.9rem; box-shadow: 0 10px 30px rgba(0,0,0,0.5); }
     .notification.show { transform: translateX(0); }
     .notification.success { border-color: var(--success); }
     .notification.error { border-color: var(--error); }
     .notification.warning { border-color: var(--warning); }
     .notification.info { border-color: var(--info); }
-    .notification-icon { width: 20px; height: 20px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 0.8rem; font-weight: 700; }
+    .notification-icon { width: 24px; height: 24px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 0.9rem; font-weight: 700; }
     .notification.success .notification-icon { background: var(--success); color: white; }
     .notification.error .notification-icon { background: var(--error); color: white; }
     .notification.warning .notification-icon { background: var(--warning); color: white; }
@@ -382,7 +381,7 @@
     console.warn('GIF library not loaded, using PNG fallback');
   }
 
-  // ✅ BUG #1 CORRIGÉ : URL du worker corrigée (sans /dist/)
+  // ✅ WORKER CODE (UNE SEULE FOIS)
   const workerCode = `
     self.importScripts('https://cdn.jsdelivr.net/npm/imagetracerjs@1.2.6/imagetracer_v1.2.6.min.js');
 
@@ -455,13 +454,13 @@
     };
   `;
 
-  // ✅ BUG #2 CORRIGÉ : Création du Blob avec encodage UTF-8 explicite
+  // ✅ UNE SEULE INSTANCE DU WORKER
   const workerBlob = new Blob([workerCode], { type: 'application/javascript' });
   const asyncWorker = new Worker(URL.createObjectURL(workerBlob));
 
   function processInWorker(type, payload) {
     return new Promise((resolve, reject) => {
-      const id = Math.random().toString(36).substring(2, 9) + Date.now();
+      const id = Math.random().toString(36).substring(2, 9) + Date.now() + Math.random();
       const handler = (e) => {
         if (e.data.id === id) {
           asyncWorker.removeEventListener('message', handler);
@@ -471,11 +470,10 @@
       };
       asyncWorker.addEventListener('message', handler);
       asyncWorker.postMessage({ id, type, payload });
-      
       setTimeout(() => {
         asyncWorker.removeEventListener('message', handler);
         reject(new Error('Worker timeout'));
-      }, 10000);
+      }, 15000);
     });
   }
 
@@ -541,9 +539,58 @@
     bmp: '<svg class="icon-svg" viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="2"/><rect x="6" y="6" width="4" height="4"/><rect x="14" y="14" width="4" height="4"/></svg>'
   };
 
+  // ✅ i18n COMPLET avec TOUTES les clés
   const i18n = {
-    fr: { tagline: "STUDIO", generated: "GÉNÉR.", platforms: "PLATEF.", formats: "FORMATS", sizes: "TAILLES", toGenerate: "À GÉN.", import: "IMPORT", dragDrop: "Glisser-déposer ou cliquer", quickPixels: "PIXELS RAPIDES", platformsTab: "Plateformes", formatsTab: "Formats", sizesTab: "Tailles", optionsTab: "Options", width: "LARGEUR", height: "HAUTEUR", addSizeBtn: "Ajouter taille", keepRatio: "Conserver les proportions", removeBg: "Supprimer l'arrière-plan", optimize: "Optimiser pour le web", generateBtn: "Générer les icônes", previewTitle: "Aperçu (Rendu Réel)", noIcons: "Aucune icône générée", exportTitle: "Export", generating: "Génération en cours...", generatingProgress: "Génération", iconsGenerated: "icônes générées", developedBy: "Développé par", badgeSubtitle: "icon studio · true pixels", proFeature: "BIENTÔT", removedImg: "Image supprimée" },
-    en: { tagline: "STUDIO", generated: "GEN.", platforms: "PLATF.", formats: "FORMATS", sizes: "SIZES", toGenerate: "TO GEN.", import: "IMPORT", dragDrop: "Drag & drop or click", quickPixels: "QUICK PIXELS", platformsTab: "Platforms", formatsTab: "Formats", sizesTab: "Sizes", optionsTab: "Options", width: "WIDTH", height: "HEIGHT", addSizeBtn: "Add size", keepRatio: "Keep aspect ratio", removeBg: "Remove background", optimize: "Optimize for web", generateBtn: "Generate icons", previewTitle: "Preview (True Render)", noIcons: "No icons generated", exportTitle: "Export", generating: "Generating...", generatingProgress: "Generating", iconsGenerated: "icons generated", developedBy: "Developed by", badgeSubtitle: "icon studio · true pixels", proFeature: "SOON", removedImg: "Image removed" }
+    fr: { 
+      tagline: "STUDIO", generated: "GÉNÉR.", platforms: "PLATEF.", formats: "FORMATS", sizes: "TAILLES", toGenerate: "À GÉN.", 
+      import: "IMPORT", dragDrop: "Glisser-déposer ou cliquer", quickPixels: "PIXELS RAPIDES", 
+      platformsTab: "Plateformes", formatsTab: "Formats", sizesTab: "Tailles", optionsTab: "Options", 
+      width: "LARGEUR", height: "HAUTEUR", addSizeBtn: "Ajouter taille", keepRatio: "Conserver les proportions", 
+      removeBg: "Supprimer l'arrière-plan", optimize: "Optimiser pour le web", generateBtn: "Générer les icônes", 
+      previewTitle: "Aperçu (Rendu Réel)", noIcons: "Aucune icône générée", exportTitle: "Export", 
+      generating: "Génération en cours...", generatingProgress: "Génération", iconsGenerated: "icônes générées", 
+      developedBy: "Développé par", badgeSubtitle: "icon studio · true pixels · No Cookie Collect · FREE", 
+      proFeature: "BIENTÔT", removedImg: "Image supprimée",
+      // Notifications
+      invalidDim: "Dimensions invalides",
+      maxSizeErr: "Taille max : 2048px",
+      sizeAdded: "Taille ajoutée",
+      sizeExists: "Taille déjà présente",
+      imageReady: "Image prête",
+      noCustomSize: "Aucune taille personnalisée",
+      zipBig: "ZIP volumineux. Patience...",
+      zipError: "Erreur lors du ZIP",
+      downloadError: "Erreur de téléchargement",
+      genError: "Erreurs pendant la génération",
+      packDownloaded: "Pack",
+      file: "fichier",
+      files: "fichiers"
+    },
+    en: { 
+      tagline: "STUDIO", generated: "GEN.", platforms: "PLATF.", formats: "FORMATS", sizes: "SIZES", toGenerate: "TO GEN.", 
+      import: "IMPORT", dragDrop: "Drag & drop or click", quickPixels: "QUICK PIXELS", 
+      platformsTab: "Platforms", formatsTab: "Formats", sizesTab: "Sizes", optionsTab: "Options", 
+      width: "WIDTH", height: "HEIGHT", addSizeBtn: "Add size", keepRatio: "Keep aspect ratio", 
+      removeBg: "Remove background", optimize: "Optimize for web", generateBtn: "Generate icons", 
+      previewTitle: "Preview (True Render)", noIcons: "No icons generated", exportTitle: "Export", 
+      generating: "Generating...", generatingProgress: "Generating", iconsGenerated: "icons generated", 
+      developedBy: "Developed by", badgeSubtitle: "icon studio · true pixels · No Cookie Collect · FREE", 
+      proFeature: "SOON", removedImg: "Image removed",
+      // Notifications
+      invalidDim: "Invalid dimensions",
+      maxSizeErr: "Max size: 2048px",
+      sizeAdded: "Size added",
+      sizeExists: "Size already exists",
+      imageReady: "Image ready",
+      noCustomSize: "No custom sizes",
+      zipBig: "Large ZIP. Please wait...",
+      zipError: "Error creating ZIP",
+      downloadError: "Download error",
+      genError: "Errors during generation",
+      packDownloaded: "Pack",
+      file: "file",
+      files: "files"
+    }
   };
   
   let currentLang = 'fr';
@@ -633,22 +680,35 @@
   }
 
   function addSize(w, h) {
-    if (isNaN(w) || isNaN(h) || w <= 0 || h <= 0) { showNotification('Dimensions invalides', 'error'); return; }
-    if (w > 2048 || h > 2048) { showNotification(`Taille max autorisée : 2048px`, 'error'); return; }
+    if (isNaN(w) || isNaN(h) || w <= 0 || h <= 0) { 
+      showNotification(i18n[currentLang].invalidDim, 'error'); 
+      return; 
+    }
+    if (w > 2048 || h > 2048) { 
+      showNotification(i18n[currentLang].maxSizeErr, 'error'); 
+      return; 
+    }
     const key = `${w}x${h}`;
     if (!AppState.customSizes.has(key)) {
       AppState.customSizes.add(key);
       rebuildSizes();
-      showNotification(`Taille ${w}×${h} ajoutée`, 'success');
-    } else { showNotification(`Taille déjà présente`, 'warning'); }
+      showNotification(`${i18n[currentLang].sizeAdded}: ${w}×${h}`, 'success');
+    } else { 
+      showNotification(i18n[currentLang].sizeExists, 'warning'); 
+    }
   }
 
   function addCustomSize() {
-    const w = parseInt(document.getElementById('widthInput').value); const h = parseInt(document.getElementById('heightInput').value);
+    const w = parseInt(document.getElementById('widthInput').value); 
+    const h = parseInt(document.getElementById('heightInput').value);
     addSize(w, h);
   }
 
-  function removeSize(key) { AppState.customSizes.delete(key); rebuildSizes(); }
+  // ✅ Fonction removeSize sécurisée (pas d'onclick dans innerHTML)
+  function removeSize(key) { 
+    AppState.customSizes.delete(key); 
+    rebuildSizes(); 
+  }
 
   function updateUIDynamic() {
     document.querySelectorAll('.platform-card[data-platform]').forEach(c => c.classList.toggle('selected', AppState.selectedPlatforms.has(c.dataset.platform)));
@@ -662,7 +722,8 @@
     const totalToGenerate = AppState.selectedSizes.size * AppState.selectedFormats.size;
     document.getElementById('totalToGenerate').textContent = totalToGenerate;
 
-    const btn = document.getElementById('generateBtn'); const btnText = document.getElementById('generateBtnText');
+    const btn = document.getElementById('generateBtn'); 
+    const btnText = document.getElementById('generateBtnText');
     const enabled = AppState.image && totalToGenerate > 0;
 
     if (!AppState.isGenerating) {
@@ -678,22 +739,28 @@
     updateSizesList();
   }
 
+  // ✅ updateSizesList avec boutons sécurisés
   function updateSizesList() {
-    const list = document.getElementById('selectedSizesList'); list.innerHTML = '';
+    const list = document.getElementById('selectedSizesList'); 
+    list.innerHTML = '';
     if (AppState.customSizes.size === 0) {
-      list.innerHTML = '<div class="size-item"><span style="color:var(--t3);">Aucune taille personnalisée</span></div>';
+      list.innerHTML = `<div class="size-item"><span style="color:var(--t3);">${i18n[currentLang].noCustomSize}</span></div>`;
       return; 
     }
     AppState.customSizes.forEach(key => {
       const item = document.createElement('div'); item.className = 'size-item';
       const span = document.createElement('span'); span.style.cssText = 'color:var(--t1); font-weight:500;'; span.textContent = key;
-      const btn = document.createElement('button'); btn.textContent = '×'; btn.onclick = () => removeSize(key);
+      const btn = document.createElement('button'); btn.textContent = '×'; 
+      btn.onclick = () => removeSize(key);
       item.appendChild(span); item.appendChild(btn); list.appendChild(item);
     });
   }
 
   function handleImageUpload(file) {
-    if (!file.type.startsWith('image/')) { showNotification('Format non supporté', 'error'); return; }
+    if (!file.type.startsWith('image/')) { 
+      showNotification('Format non supporté', 'error'); 
+      return; 
+    }
     const reader = new FileReader();
     reader.onload = e => {
       const img = new Image();
@@ -706,7 +773,9 @@
         document.getElementById('infoDimensions').textContent = `${img.width}×${img.height}`;
         document.getElementById('infoSize').textContent = `${(file.size/1024).toFixed(1)} KB`;
         document.getElementById('livePreviewContainer').style.display = 'block';
-        updateLivePreview(); updateUIDynamic(); showNotification('Image prête', 'success');
+        updateLivePreview(); 
+        updateUIDynamic(); 
+        showNotification(i18n[currentLang].imageReady, 'success');
       };
       img.src = e.target.result;
     };
@@ -738,10 +807,16 @@
     ctx.drawImage(AppState.image, 0, 0, 300, 300);
   }
 
+  // ✅ canvasToTiff avec vérification UTIF
   async function canvasToTiff(canvas) {
     return new Promise(resolve => {
       setTimeout(() => {
         try {
+          if (typeof UTIF === 'undefined') {
+            console.warn('UTIF not loaded, falling back to PNG');
+            canvas.toBlob(resolve, 'image/png');
+            return;
+          }
           const w = canvas.width, h = canvas.height;
           const imgData = canvas.getContext('2d').getImageData(0, 0, w, h);
           const tiffData = UTIF.encodeImage(imgData.data, w, h);
@@ -753,15 +828,25 @@
     });
   }
 
+  // ✅ canvasToGif avec fallback sécurisé
   async function canvasToGif(canvas) {
     return new Promise(resolve => {
       if(typeof gifshot !== 'undefined') {
         gifshot.createGIF({
-          gifWidth: canvas.width, gifHeight: canvas.height,
-          images: [canvas.toDataURL('image/png')], numFrames: 1
+          gifWidth: canvas.width, 
+          gifHeight: canvas.height,
+          images: [canvas.toDataURL('image/png')], 
+          numFrames: 1
         }, function(obj) {
           if(!obj.error && obj.image) {
-            fetch(obj.image).then(res => res.blob()).then(resolve).catch(() => canvas.toBlob(resolve, 'image/png'));
+            fetch(obj.image)
+              .then(res => res.ok ? res.blob() : Promise.reject())
+              .then(blob => {
+                const url = URL.createObjectURL(blob);
+                AppState.objectURLs.push(url);
+                resolve(blob);
+              })
+              .catch(() => canvas.toBlob(resolve, 'image/png'));
           } else {
             canvas.toBlob(resolve, 'image/png');
           }
@@ -914,13 +999,13 @@
         }
       }
     } catch(err) {
-      showNotification("Erreur pendant la génération", "error");
+      showNotification(i18n[currentLang].genError, "error");
     }
 
     AppState.totalGenerated += AppState.generatedIcons.length;
     
     if (errors.length > 0) {
-      showNotification(`${errors.length} erreurs pendant la génération`, 'warning');
+      showNotification(`${errors.length} ${i18n[currentLang].genError}`, 'warning');
     }
     
     displayPreviewIcons(); prepareExport();
@@ -997,13 +1082,15 @@
       card.onclick = (e) => { e.preventDefault(); downloadPlatform(icons, plat, card); };
       card.onkeypress = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); downloadPlatform(icons, plat, card); } };
       
-      card.innerHTML = `<div style="font-size:2rem; margin-bottom:8px;">📁</div><div class="card-label">${Platforms[plat]?.name || 'Custom'}</div><div class="card-sublabel">${icons.length} fichier${icons.length > 1 ? 's' : ''}</div>`;
+      // ✅ Traduction de "fichier/files"
+      const fileText = icons.length > 1 ? i18n[currentLang].files : i18n[currentLang].file;
+      card.innerHTML = `<div style="font-size:2rem; margin-bottom:8px;">📁</div><div class="card-label">${Platforms[plat]?.name || 'Custom'}</div><div class="card-sublabel">${icons.length} ${fileText}</div>`;
       g.appendChild(card);
     });
   }
 
   function downloadPlatform(icons, platId, btn) {
-    if (icons.length > 40) showNotification("ZIP volumineux. Création en cours...", "warning");
+    if (icons.length > 40) showNotification(i18n[currentLang].zipBig, 'warning');
     const originalHTML = btn.innerHTML;
     btn.classList.add('loading-zip');
     
@@ -1016,17 +1103,23 @@
           const url = URL.createObjectURL(blob);
           const link = document.createElement('a'); link.href = url; link.download = `IconForge_${platName}.zip`; link.click();
           setTimeout(() => URL.revokeObjectURL(url), 100);
-          showNotification(`Pack ${platName} téléchargé`, 'success');
-        }).finally(() => { btn.classList.remove('loading-zip'); btn.innerHTML = originalHTML; });
+          showNotification(`${i18n[currentLang].packDownloaded} ${platName}`, 'success');
+        }).catch(() => {
+          showNotification(i18n[currentLang].zipError, 'error');
+        }).finally(() => { 
+          btn.classList.remove('loading-zip'); 
+          btn.innerHTML = originalHTML; 
+        });
       } catch (err) {
-        showNotification('Erreur lors du téléchargement', 'error');
-        btn.classList.remove('loading-zip'); btn.innerHTML = originalHTML;
+        showNotification(i18n[currentLang].downloadError, 'error');
+        btn.classList.remove('loading-zip'); 
+        btn.innerHTML = originalHTML;
       }
     }, 100); 
   }
 
   function downloadAll(btn) {
-    if (AppState.generatedIcons.length > 40) showNotification("ZIP volumineux. Création en cours...", "warning");
+    if (AppState.generatedIcons.length > 40) showNotification(i18n[currentLang].zipBig, 'warning');
     const originalHTML = btn.innerHTML;
     btn.classList.add('loading-zip');
     
@@ -1042,41 +1135,96 @@
           const url = URL.createObjectURL(blob);
           const link = document.createElement('a'); link.href = url; link.download = `IconForge_FullExport_${Date.now()}.zip`; link.click();
           setTimeout(() => URL.revokeObjectURL(url), 100);
-          showNotification('Export complet téléchargé', 'success');
-        }).finally(() => { btn.classList.remove('loading-zip'); btn.innerHTML = originalHTML; });
+          showNotification(i18n[currentLang].exportTitle + ' ' + i18n[currentLang].packDownloaded, 'success');
+        }).catch(() => {
+          showNotification(i18n[currentLang].zipError, 'error');
+        }).finally(() => { 
+          btn.classList.remove('loading-zip'); 
+          btn.innerHTML = originalHTML; 
+        });
       } catch (err) {
-        showNotification('Erreur lors du téléchargement', 'error');
-        btn.classList.remove('loading-zip'); btn.innerHTML = originalHTML;
+        showNotification(i18n[currentLang].downloadError, 'error');
+        btn.classList.remove('loading-zip'); 
+        btn.innerHTML = originalHTML;
       }
     }, 100);
   }
 
+  // ✅ showTab sécurisée
   function showTab(tab) {
     document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-    const activeBtn = document.querySelector(`.tab-btn[onclick*="showTab('${tab}')"]`);
+    const activeBtn = Array.from(document.querySelectorAll('.tab-btn')).find(btn => 
+      btn.getAttribute('onclick')?.includes(`'${tab}'`)
+    );
     if (activeBtn) activeBtn.classList.add('active');
-    document.querySelectorAll('.tab-content').forEach(c => c.style.display = 'none'); document.getElementById(tab + 'Tab').style.display = 'block';
+    document.querySelectorAll('.tab-content').forEach(c => c.style.display = 'none'); 
+    document.getElementById(tab + 'Tab').style.display = 'block';
   }
 
   function setupEventListeners() {
-    const zone = document.getElementById('uploadZone'); const input = document.getElementById('imageInput');
+    const zone = document.getElementById('uploadZone'); 
+    const input = document.getElementById('imageInput');
+    
     zone.addEventListener('click', () => input.click());
     zone.addEventListener('dragover', e => { e.preventDefault(); zone.classList.add('dragover'); });
     zone.addEventListener('dragleave', () => zone.classList.remove('dragover'));
-    zone.addEventListener('drop', e => { e.preventDefault(); zone.classList.remove('dragover'); if (e.dataTransfer.files[0]) handleImageUpload(e.dataTransfer.files[0]); });
+    zone.addEventListener('drop', e => { 
+      e.preventDefault(); 
+      zone.classList.remove('dragover'); 
+      if (e.dataTransfer.files[0]) handleImageUpload(e.dataTransfer.files[0]); 
+    });
     input.addEventListener('change', e => { if (e.target.files[0]) handleImageUpload(e.target.files[0]); });
     
-    document.getElementById('widthInput').addEventListener('input', function() { this.value = Math.min(Math.max(parseInt(this.value) || 1, 1), 2048); });
-    document.getElementById('heightInput').addEventListener('input', function() { this.value = Math.min(Math.max(parseInt(this.value) || 1, 1), 2048); });
+    document.getElementById('widthInput').addEventListener('input', function() { 
+      this.value = Math.min(Math.max(parseInt(this.value) || 1, 1), 2048); 
+    });
+    document.getElementById('heightInput').addEventListener('input', function() { 
+      this.value = Math.min(Math.max(parseInt(this.value) || 1, 1), 2048); 
+    });
   }
 
+  // ✅ showNotification ANTI-SPAM avec durée variable
   function showNotification(message, type = 'info') {
-    const container = document.getElementById('notificationCenter'); const notification = document.createElement('div'); notification.className = `notification ${type}`;
-    const icons = { success: '✓', error: '✕', warning: '⚠', info: 'i' };
-    notification.innerHTML = `<div class="notification-icon">${icons[type]}</div><span>${message}</span>`;
+    const container = document.getElementById('notificationCenter');
+    if (!container) return;
+    
+    // Anti-spam : on vide avant d'ajouter
+    container.innerHTML = ''; 
+
+    const notification = document.createElement('div'); 
+    notification.className = `notification ${type}`;
+    
+    const icons = { 
+      success: '✓', 
+      error: '✕', 
+      warning: '⚠', 
+      info: 'i' 
+    };
+    
+    notification.innerHTML = `
+      <div class="notification-icon">${icons[type]}</div>
+      <span>${message}</span>
+    `;
+    
     container.appendChild(notification);
+    
+    // Animation d'entrée
     setTimeout(() => notification.classList.add('show'), 10);
-    setTimeout(() => { notification.classList.remove('show'); setTimeout(() => notification.remove(), 300); }, 4000);
+    
+    // ✅ Durée adaptée au type de message
+    const durations = {
+      error: 5000,
+      warning: 4000,
+      success: 3000,
+      info: 3000
+    };
+    
+    setTimeout(() => { 
+      notification.classList.remove('show'); 
+      setTimeout(() => {
+        if (notification.parentNode) notification.remove();
+      }, 300); 
+    }, durations[type]);
   }
 </script>
 </body>
